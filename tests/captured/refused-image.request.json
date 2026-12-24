@@ -1,0 +1,1 @@
+{"model": "aion-labs-aion-3-5", "max_completion_tokens": 400, "venice_parameters": {"include_venice_system_prompt": false}, "messages": [{"role": "user", "content": [{"type": "text", "text": "What is it?"}, {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="}}]}]}

@@ -1,0 +1,1 @@
+{"model": "aion-labs-aion-3-5", "max_completion_tokens": 400, "venice_parameters": {"include_venice_system_prompt": false}, "messages": [{"role": "user", "content": "Say hi."}, {"role": "assistant", "content": "Hi"}]}

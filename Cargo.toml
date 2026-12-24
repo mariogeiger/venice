@@ -1,0 +1,16 @@
+[package]
+name = "venice"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/mariogeiger/venice"
+description = "Strictly typed Rust bindings for Venice's chat completions, admitting only what acts on the model"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+# Live-API integration tests only. The crate itself stays bindings-only: this
+# HTTP client never leaks into the library.
+ureq = "2"

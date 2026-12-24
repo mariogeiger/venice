@@ -1,0 +1,1 @@
+{"model": "aion-labs-aion-3-5-mini", "max_completion_tokens": 3000, "venice_parameters": {"include_venice_system_prompt": false}, "messages": [{"role": "system", "content": "You are Mira, a smuggler. Stay in character. One short sentence per reply."}, {"role": "user", "content": "A guard asks what is in your bag."}], "not_a_parameter": 1}

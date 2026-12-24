@@ -1,0 +1,69 @@
+# venice
+
+Strictly typed, cache-safe Rust bindings for Venice's chat completions
+(`POST /api/v1/chat/completions`), starting with the Aion models.
+
+The crate builds a `Serialize` request body and decodes what comes back, streamed
+or buffered. It has no HTTP client: bring your own.
+
+Venice puts many makers' models behind one request shape, and answers 200 to
+parameters the model behind it never sees. A token cap of 20 brought back 1,744
+tokens, a strict JSON schema brought back prose. So the types admit only what was
+measured to act:
+
+- **Parameters that do nothing.** `Aion` has a temperature and a web search.
+  `max_completion_tokens`, `stop`, `response_format`, `reasoning_effort` and a
+  forced tool choice are not there to be written, and its documentation says
+  what each one did.
+- **Questions nobody asked.** An empty message, a result without its call, a call
+  without its result, a request while the model spoke last: Venice answers most of
+  them and the model makes something up. A conversation refuses them.
+- **Cache drift.** The system prompt and the functions are fixed, and the history
+  is append-only.
+- **Half answers.** A stream that ends before its finish reason and its usage does
+  not become a turn.
+- **Rounded money.** Costs are whole picodollars, and the cost computed from the
+  tokens equals the one Venice reports.
+
+```rust
+use venice::conversation::{Conversation, SystemPrompt};
+use venice::model::AionModel;
+use venice::request::Request;
+use venice::settle::Settling;
+use venice::tools::Function;
+
+let schema = serde_json::json!({"type": "object", "properties": {"path": {"type": "string"}}});
+let read = Function::new("read_file", "Read a file.", schema.as_object().unwrap().clone());
+let mut conversation = Conversation::new(SystemPrompt::Only("Be brief.".into()), vec![read])?;
+conversation.push_user("What is in notes.txt?")?;
+let body = serde_json::to_string(&Request::new(&conversation, AionModel::Aion3_5Mini)?.streaming())?;
+
+// POST `body` to venice::API_BASE + venice::CHAT_COMPLETIONS_PATH with the
+// header `authorization: Bearer <key>`, then feed the response line by line:
+# let response_lines = [
+#     r#"data: {"model":"m","choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_0","function":{"name":"read_file","arguments":"{\"path\":\"notes.txt\"}"}}]},"finish_reason":"tool_calls"}]}"#,
+#     r#"data: {"model":"m","choices":[],"usage":{"prompt_tokens":9,"completion_tokens":4}}"#,
+#     "data: [DONE]",
+# ];
+let mut settling = Settling::new();
+for line in response_lines { // what your HTTP client yields
+    settling.consume_line(line)?;
+}
+let turn = settling.settle()?;
+
+// The model waits for its results, and so does the conversation.
+conversation.push_model(turn.message)?;
+for call in conversation.pending_calls().to_vec() {
+    let path = call.decode_arguments()?["path"].clone();
+    conversation.push_function_result(&call.id, format!("{path} says: buy milk"))?;
+}
+let next = Request::new(&conversation, AionModel::Aion3_5Mini)?;
+# assert!(serde_json::to_string(&next)?.contains("buy milk"));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+See [`SOUL.md`](https://github.com/mariogeiger/venice/blob/main/SOUL.md) for the
+design, and [`AGENTS.md`](https://github.com/mariogeiger/venice/blob/main/AGENTS.md)
+for how to work on it.
+
+License: MIT.

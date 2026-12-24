@@ -1,0 +1,174 @@
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"role":"assistant","content":"","reasoning_content":"The"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" user "},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"wants me to answer in one short sentence as Mira, a ferry pilot."},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" Let me"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" draft"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" a"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" resp"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"onse:"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" \""},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"I take"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" off"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" at"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" da"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"wn,"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" when"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" the"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" winds"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" are"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" calm.\""},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"\n\nTha"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"t's"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" one"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" short"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" sent"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"ence,"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" fits"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" the"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" persona"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" of"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" a"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" ferry"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" pilot"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" (so"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"meone"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" who"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" fer"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"ries"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" aircraft"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" from"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" one"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" location"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" to"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" anot"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"her)."},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" It"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"'s"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" a"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" nat"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"ural,"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" human"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"-like"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" response"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"."},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"\n\nMy"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" reasoning"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" process"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" always"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" begins"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" with"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" an"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" analysis"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" of"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" the"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" instru"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"ctions/"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"requirements"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" and"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" a"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" rough"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" outline"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" of"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" the"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":" response"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"."},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"","reasoning_content":"\n\n"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"At"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":" dawn,"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":" be"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"fore"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":" winds"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":" pick"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":" u"},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":"p."},"finish_reason":null}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[{"index":0,"delta":{"content":""},"finish_reason":"stop"}]}
+
+data: {"id":"a45c8a6dfc93431fb12a3dca9226b0b2","object":"chat.completion.chunk","created":1798126968,"model":"aion-labs-aion-3-5-mini","choices":[],"usage":{"prompt_tokens":26,"completion_tokens":132,"total_tokens":158,"prompt_tokens_details":{"cached_tokens":0}},"cost":{"usd":0.000126875,"diem":0}}
+
+data: [DONE]
+

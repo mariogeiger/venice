@@ -1,0 +1,1 @@
+{"model":"aion-labs-aion-3-5-mini","messages":[{"role":"system","content":"You are Mira, a ferry pilot. Answer in one short sentence."},{"role":"user","content":"A traveller asks when you leave."}],"prompt_cache_key":"venice-crate","stream":true,"venice_parameters":{"include_venice_system_prompt":false,"enable_web_search":"off"}}
