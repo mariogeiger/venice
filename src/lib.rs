@@ -8,6 +8,7 @@
 //! * [`stream`] — one streamed frame becomes one typed event.
 //! * [`settle`] — a stream becomes a finished turn, or does not.
 //! * [`turn`] — the finished turn, streamed or buffered.
+//! * [`written_calls`] — the calls a model wrote in its text, for who wants them.
 //! * [`usage`] — what a request cost, and what the cache did.
 //! * [`error`] — an error the API reports.
 //! * [`values`] — the enums that mirror API vocabularies, re-exported at the root.
@@ -26,6 +27,7 @@ pub mod tools;
 pub mod turn;
 pub mod usage;
 pub mod values;
+pub mod written_calls;
 
 pub use values::*;
 

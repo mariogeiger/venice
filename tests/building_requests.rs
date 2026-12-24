@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use venice::conversation::{Conversation, ConversationError, SystemPrompt};
-use venice::message::{FunctionCall, ModelMessage};
+use venice::message::{FunctionCall, Message, ModelMessage};
 use venice::model::{Aion, AionModel, Temperature, WebSearch};
 use venice::request::{NotAwaitingModel, Request};
 use venice::tools::{Function, ToolChoice};
@@ -174,4 +174,18 @@ fn a_longer_conversation_extends_the_bytes_of_the_shorter() {
         conversation.push_model(calling(&["call_0"])).unwrap();
         conversation.push_function_result("call_0", "seen").unwrap();
     }
+}
+
+#[test]
+fn a_history_pushed_entry_by_entry_is_held_to_the_same_order() {
+    let result = |id: &str| Message::FunctionResult { call_id: id.into(), content: "done".into() };
+    let history =
+        [Message::System("Be brief.".into()), Message::User("hi".into()), Message::Model(calling(&["a"])), result("a")];
+    let mut conversation = Conversation::new(SystemPrompt::Absent, vec![function("f")]).unwrap();
+    for message in history.clone() {
+        conversation.push(message).unwrap();
+    }
+    assert_eq!(conversation.messages(), history);
+    assert_eq!(conversation.push(result("a")), Err(ConversationError::UnknownCall("a".into())));
+    assert_eq!(conversation.push(Message::User(String::new())), Err(ConversationError::Empty));
 }

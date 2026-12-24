@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.1 — 2026-12-24
+
+### Added
+
+- `WrittenCallReader`, for who wants it: the calls Aion wrote in its text instead
+  of making them, whatever the markup, become calls like the others.
+- `Conversation::push` takes a message whoever says it.
+
+### Changed
+
+- `FunctionCall::decode_arguments` reads `null` as the empty object.
+
 ## 0.1.0 — 2026-12-24
 
 Aion 3.5 and Aion 3.5 Mini through Venice's chat completions.

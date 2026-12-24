@@ -37,6 +37,12 @@ third.
 Chunks compose, so accumulating is addition and the cuts between frames mean
 nothing. Only a sum that holds its finish reason and its usage is a turn.
 
+## A text is not a call until the caller says so
+
+Aion writes calls it does not make. Reading them is a guess, and only the caller
+knows whether a text that shows a command means to run it. So a turn holds what
+Venice reported, and the guess is a tool apart that nothing here applies.
+
 ## Money is an integer
 
 Every price is a whole number of picodollars per token. A cost is computed

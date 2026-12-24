@@ -22,10 +22,13 @@ pub struct FunctionCall {
 }
 
 impl FunctionCall {
-    /// The arguments as the object every function takes; none written is the
-    /// empty object.
+    /// The arguments as the object every function takes; none written, or
+    /// `null`, is the empty object.
     pub fn decode_arguments(&self) -> Result<Map<String, Value>, serde_json::Error> {
-        if self.arguments.trim().is_empty() { Ok(Map::new()) } else { serde_json::from_str(&self.arguments) }
+        if self.arguments.trim().is_empty() {
+            return Ok(Map::new());
+        }
+        serde_json::from_str::<Option<_>>(&self.arguments).map(Option::unwrap_or_default)
     }
 }
 

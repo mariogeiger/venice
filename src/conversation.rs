@@ -133,6 +133,16 @@ impl Conversation {
         Ok(())
     }
 
+    /// Append a message, whoever says it.
+    pub fn push(&mut self, message: Message) -> Result<(), ConversationError> {
+        match message {
+            Message::System(text) => self.push_system(text),
+            Message::User(text) => self.push_user(text),
+            Message::Model(said) => self.push_model(said),
+            Message::FunctionResult { call_id, content } => self.push_function_result(&call_id, content),
+        }
+    }
+
     /// Append what the user says.
     pub fn push_user(&mut self, text: impl Into<String>) -> Result<(), ConversationError> {
         self.append(Message::User(spoken(text.into())?))

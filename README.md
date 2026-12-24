@@ -62,6 +62,23 @@ let next = Request::new(&conversation, AionModel::Aion3_5Mini)?;
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
+Aion also writes calls in its text, in altered tags or in a code block, and Venice
+then reports none. Nothing reads them unless you ask:
+
+```rust
+use venice::written_calls::WrittenCallReader;
+# use venice::{message::ModelMessage, tools::Function};
+# let schema = serde_json::json!({"required": ["command"], "properties": {"command": {"type": "string"}}});
+# let functions = [Function::new("run", "Run a command.", schema.as_object().unwrap().clone())];
+# let content = "Listing.\n```bash\nls\n```".into();
+# let mut message = ModelMessage { content, ..Default::default() };
+let reader = WrittenCallReader::new(&functions).with_shell("run", "command");
+if let Some(made) = reader.read(&message) {
+    message = made; // its calls are in `message.calls`, as if the model had made them
+}
+# assert_eq!(message.calls[0].name, "run");
+```
+
 See [`SOUL.md`](https://github.com/mariogeiger/venice/blob/main/SOUL.md) for the
 design, and [`AGENTS.md`](https://github.com/mariogeiger/venice/blob/main/AGENTS.md)
 for how to work on it.
