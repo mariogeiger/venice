@@ -1,5 +1,5 @@
-//! Calls written in a text: the markups Aion 3.5 Mini used, whole or not, and
-//! what is no call.
+//! Calls written in a text: the markups Aion 3.5 Mini and DeepSeek used, whole or
+//! not, and what is no call.
 
 use serde_json::{Map, Value, json};
 use venice::message::{FunctionCall, ModelMessage};
@@ -98,6 +98,37 @@ fn a_call_is_read_whatever_tag_opens_it_and_closed_or_not() {
         let expected = json!({"command": script, "timeout": 9, "description": "Je crée."});
         assert_eq!((name.as_str(), Value::from(input)), ("Bash", expected), "{text}");
     }
+}
+
+/// The first text is what DeepSeek V4.1 Flash answered on 2026-12-24.
+#[test]
+fn a_call_deepseek_let_through_is_read() {
+    let schema = json!({"type": "object", "required": ["city"], "properties": {
+        "city": {"type": "string"}, "days": {"type": "integer"}}});
+    let functions = [Function::new("get_weather", "", schema.as_object().unwrap().clone())];
+    let read = |text: &str| {
+        let made = WrittenCallReader::new(&functions).read(&said(text)).unwrap();
+        let inputs = made.calls.iter().map(|call| Value::from(call.decode_arguments().unwrap()));
+        (made.content.clone(), inputs.collect::<Vec<_>>())
+    };
+    let captured = "\n\n<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"get_weather\">\n\
+                    <｜DSML｜ parameter name=\"city\" string=\"true\">Paris</｜DSML｜ parameter>\n\
+                    </｜DSML｜ invoke>\n</｜DSML｜ calls>";
+    assert_eq!(read(captured), (String::new(), vec![json!({"city": "Paris"})]));
+
+    let call = |city: &str| {
+        format!(
+            "<｜DSML｜ invoke name=\"get_weather\">\n\
+             <｜DSML｜ parameter name=\"city\" string=\"true\">{city}</｜DSML｜ parameter>\n\
+             <｜DSML｜ parameter name=\"days\" string=\"false\">3</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n"
+        )
+    };
+    let two = format!("Je regarde.\n<｜DSML｜ calls>\n{}{}</｜DSML｜ calls>", call("Rome"), call("a > b"));
+    let expected = ["Rome", "a > b"].map(|city| json!({"city": city, "days": 3}));
+    assert_eq!(read(&two), ("Je regarde.".to_owned(), expected.to_vec()));
+    assert_eq!(read(&two.replace("｜ ", "｜")), read(&two));
+    let cut = &captured[..captured.find("</").unwrap()];
+    assert_eq!(read(cut).1, [json!({"city": "Paris"})]);
 }
 
 #[test]

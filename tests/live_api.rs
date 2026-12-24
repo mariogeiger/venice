@@ -3,7 +3,7 @@
 //! Gated on a key file: `VENICE_API_KEY_FILE` names it, or `.key` in the crate
 //! root (git-ignored). With neither, each test prints `[skip]` and passes, so
 //! `cargo test` stays offline. A full run sends some twenty requests, for about
-//! two cents:
+//! two cents, of which two go to DeepSeek:
 //!
 //! ```text
 //! VENICE_API_KEY_FILE=~/path/to/key cargo test --test live_api -- --nocapture --test-threads=2
@@ -14,7 +14,7 @@ use std::io::{BufRead, BufReader};
 use serde_json::{Value, json};
 use venice::conversation::{Conversation, SystemPrompt};
 use venice::error::ApiError;
-use venice::model::{Aion, AionModel, WebSearch};
+use venice::model::{Aion, AionModel, DeepSeek, DeepSeekModel, Reply, WebSearch};
 use venice::request::Request;
 use venice::settle::Settling;
 use venice::tools::Function;
@@ -103,6 +103,35 @@ fn aion_3_5_uses_a_function() {
 #[test]
 fn aion_3_5_mini_uses_a_function() {
     round_trip(AionModel::Aion3_5Mini);
+}
+
+/// Asked what needs no function, then what the schema has no room for. A forced
+/// call is missing from about one reply in eight, so it is asked again.
+#[test]
+fn deepseek_calls_when_it_must_and_answers_as_the_schema_says() {
+    let Some(key) = key() else { return };
+    let model = DeepSeekModel::V4_1Flash1214Unrestricted;
+    let mut conversation = asked("Say hi.", vec![look_in_bag()]);
+    let must_call = DeepSeek { reply: Reply::CallTo("look_in_bag".into()), ..model.into() };
+    let first = body(Request::new(&conversation, must_call).unwrap().streaming());
+    let mut replies = (0..4).map(|_| send(&key, &first).unwrap()).inspect(|turn| println!("{:?}", turn.message));
+    let called = replies.find(|turn| !turn.message.calls.is_empty());
+    conversation.push_model(called.expect("a call within four replies").message).unwrap();
+    for call in conversation.pending_calls().to_vec() {
+        assert!(call.decode_arguments().unwrap()["bag"].is_string());
+        conversation.push_function_result(&call.id, "A brass compass.").unwrap();
+    }
+
+    let schema = json!({"type": "object", "properties": {"legs": {"type": "integer"}}, "required": ["legs"], "additionalProperties": false});
+    let max_completion_tokens = std::num::NonZeroU32::new(60);
+    let reply = Reply::Json(schema.as_object().unwrap().clone());
+    let held = DeepSeek { reasoning: false, max_completion_tokens, reply, ..model.into() };
+    let answer = send(&key, &body(Request::new(&conversation, held).unwrap())).unwrap();
+    println!("{:?} {:?}", answer.message.content, answer.usage);
+    let content: Value = serde_json::from_str(&answer.message.content).unwrap();
+    assert!(content["legs"].is_i64() && content.as_object().unwrap().len() == 1);
+    assert_eq!(answer.usage.reasoning(), Some(0));
+    assert_eq!(model.prices().picodollars(&answer.usage), answer.cost.unwrap().picodollars);
 }
 
 #[test]

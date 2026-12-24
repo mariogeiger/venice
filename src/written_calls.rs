@@ -3,8 +3,10 @@
 //! Aion imitates the format its server would have read, GLM's
 //! `<tool_call>name<arg_key>key</arg_key><arg_value>value</arg_value></tool_call>`,
 //! with altered tags, mostly `<uncensored_tool_call>`, or with none around the
-//! name, or borrows another model's, or shows the command in a code block. Venice then reports `stop` and
-//! no call: 27 replies of Aion 3.5 Mini out of 230 (measured 2026-12-24).
+//! name, or borrows another model's, or shows the command in a code block. Venice
+//! then reports `stop` and no call: 27 replies of Aion 3.5 Mini out of 230.
+//! DeepSeek let its own format through, `<｜DSML｜ invoke name="…">`, in 2 replies
+//! or more out of 24 that had to call a function (both measured 2026-12-24).
 //!
 //! So no markup is expected: the declared functions say which names and keys to
 //! look for. What follows the calls was written before any result existed. It is
@@ -16,7 +18,9 @@ use crate::message::{FunctionCall, ModelMessage};
 use crate::tools::Function;
 
 /// What the name of a tag that opens a call holds, unless it is a function's.
-const CALLING: [&str; 3] = ["tool", "function", "invoke"];
+const CALLING: [&str; 4] = ["tool", "function", "invoke", DSML];
+/// What DeepSeek puts before the name of each of its tags: `<｜DSML｜ calls>`.
+const DSML: &str = "｜DSML｜";
 /// What the name of a tag that holds what a call returned has: the model
 /// invented it, since nothing has run yet.
 const RETURNING: [&str; 3] = ["result", "response", "output"];
@@ -460,15 +464,19 @@ fn required(function: &Function) -> impl Iterator<Item = &str> {
 }
 
 /// Where the value of the `key` that stands at `at` starts: after `:` or `=`, or
-/// in `<key>value</key>` and `<tag name="key">value</tag>`, else in a tag of its
-/// own: `<k>key</k><v>value</v>`.
+/// in `<key>value</key>` and `<tag name="key" more="…">value</tag>`, else in a tag
+/// of its own: `<k>key</k><v>value</v>`.
 fn opened<'t>(text: &'t str, at: usize, key: &str) -> Option<Opened<'t>> {
     let after = text[at + key.len()..].trim_start_matches(['"', '\'']).trim_start();
     if let Some(json) = after.strip_prefix([':', '=']) {
         return Some(Opened::Json(json.trim_start()));
     }
-    let key_tag = tag_name(&text[text[..at].rfind('<')? + 1..]);
-    if let Some(inside) = after.strip_prefix('>') {
+    let tag = &text[text[..at].rfind('<')? + 1..];
+    let key_tag = tag_name(tag);
+    let (attributes, inside) = after.split_once('>')?;
+    let same_tag =
+        || !attributes.contains('<') && tag.split_once('>').is_some_and(|(_, rest)| rest.len() == inside.len());
+    if attributes.is_empty() || attributes.contains('=') && same_tag() {
         return Some(Opened::Tagged { key_tag, tag: key_tag, inside });
     }
     let closed = after.strip_prefix("</").and_then(|tag| tag.split_once('>'));
@@ -485,10 +493,11 @@ fn tags(text: &str) -> impl Iterator<Item = (usize, &str)> {
     })
 }
 
-/// The name that opens `text`, just after a tag's `<`.
+/// The name that opens `text`, just after a tag's `<`, with DeepSeek's mark.
 fn tag_name(text: &str) -> &str {
-    let end = text.find(|c: char| !(c.is_alphanumeric() || matches!(c, '_' | '-')));
-    &text[..end.unwrap_or(text.len())]
+    let name = text.strip_prefix(DSML).map_or(text, str::trim_start);
+    let end = name.find(|c: char| !(c.is_alphanumeric() || matches!(c, '_' | '-')));
+    &text[..text.len() - name.len() + end.unwrap_or(name.len())]
 }
 
 fn holds_a_return(tag: &str) -> bool {

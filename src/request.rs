@@ -1,38 +1,49 @@
 //! Per-call parameters and the `POST /api/v1/chat/completions` body.
 //!
 //! A [`Request`] borrows a [`Conversation`] and adds what may change from one
-//! call to the next: the model and its parameters, whether the functions are
-//! offered, the cache key, and whether to stream.
+//! call to the next: the model and its parameters, the cache key, and whether to
+//! stream. A model is sent only a conversation it can read.
 
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
+use serde_json::{Map, Value};
 
 use crate::conversation::Conversation;
-use crate::message::{Message, plain};
-use crate::model::{Aion, WebSearch};
-use crate::tools::{ToolChoice, Wire};
+use crate::message::{Message, Sent, plain};
+use crate::model::{Model, WebSearch};
+use crate::tools::{Choice, Wire};
 
-/// The history does not end with someone waiting for the model, which Venice
-/// answers with a 400 when it is empty or the model spoke last.
+/// Why a conversation cannot be sent to a model. Venice answers each with a 400,
+/// save a call without its result, to which the model makes something up.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct NotAwaitingModel;
+pub enum RequestError {
+    /// The history does not end with someone waiting for the model.
+    NotAwaitingModel,
+    /// The user shows an image to a model that sees none.
+    UnseenImage,
+    /// The model must call a function the conversation does not declare.
+    UndeclaredFunction,
+}
 
-impl std::fmt::Display for NotAwaitingModel {
+impl std::fmt::Display for RequestError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("the conversation is empty, ends with the model, or has a function call without a result")
+        f.write_str(match self {
+            RequestError::NotAwaitingModel => {
+                "the conversation is empty, ends with the model, or has a function call without a result"
+            }
+            RequestError::UnseenImage => "the conversation shows an image, and the model sees none",
+            RequestError::UndeclaredFunction => "the model must call a function the conversation does not declare",
+        })
     }
 }
 
-impl std::error::Error for NotAwaitingModel {}
+impl std::error::Error for RequestError {}
 
 /// One call's body.
 #[derive(Debug, Clone)]
 pub struct Request<'a> {
     conversation: &'a Conversation,
-    /// The model and its parameters.
-    pub model: Aion,
-    /// Whether the model is offered the functions. Sent when there are any.
-    pub tool_choice: ToolChoice,
+    model: Model,
     /// Keeps requests that share it on the servers that cached their prefix.
     pub prompt_cache_key: Option<String>,
     /// Whether the response is Server-Sent Events. Usage closes a stream
@@ -42,24 +53,31 @@ pub struct Request<'a> {
 
 impl<'a> Request<'a> {
     /// A request for the model's next message, refused unless the conversation
-    /// is waiting for one.
-    pub fn new(conversation: &'a Conversation, model: impl Into<Aion>) -> Result<Self, NotAwaitingModel> {
+    /// is waiting for one and the model can read it.
+    pub fn new(conversation: &'a Conversation, model: impl Into<Model>) -> Result<Self, RequestError> {
         if !conversation.awaits_model() {
-            return Err(NotAwaitingModel);
+            return Err(RequestError::NotAwaitingModel);
         }
         let model = model.into();
-        Ok(Self { conversation, model, tool_choice: ToolChoice::Auto, prompt_cache_key: None, stream: false })
+        let parameters = model.parameters();
+        if conversation.shows_images() && !parameters.reads_images {
+            return Err(RequestError::UnseenImage);
+        }
+        let functions = conversation.functions();
+        let declared = match parameters.tool_choice {
+            Choice::Auto | Choice::None => true,
+            Choice::Required => !functions.is_empty(),
+            Choice::Function(name) => functions.iter().any(|function| function.name == name),
+        };
+        if !declared {
+            return Err(RequestError::UndeclaredFunction);
+        }
+        Ok(Self { conversation, model, prompt_cache_key: None, stream: false })
     }
 
     /// The same request, streamed.
     pub fn streaming(mut self) -> Self {
         self.stream = true;
-        self
-    }
-
-    /// The same request with this tool choice.
-    pub fn with_tool_choice(mut self, choice: ToolChoice) -> Self {
-        self.tool_choice = choice;
         self
     }
 
@@ -73,6 +91,11 @@ impl<'a> Request<'a> {
     pub fn conversation(&self) -> &Conversation {
         self.conversation
     }
+
+    /// The model it asks, and its parameters.
+    pub fn model(&self) -> &Model {
+        &self.model
+    }
 }
 
 /// The caller's system prompt.
@@ -85,7 +108,11 @@ impl Serialize for System<'_> {
 }
 
 /// The caller's system prompt, if any, then the history.
-struct Messages<'a>(Option<&'a str>, &'a [Message]);
+struct Messages<'a> {
+    system: Option<&'a str>,
+    history: &'a [Message],
+    with_reasoning: bool,
+}
 
 impl Serialize for Messages<'_> {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
@@ -93,43 +120,81 @@ impl Serialize for Messages<'_> {
         #[serde(untagged)]
         enum Entry<'a> {
             System(System<'a>),
-            Message(&'a Message),
+            Message(Sent<'a>),
         }
-        let system = self.0.map(|text| Entry::System(System(text)));
-        s.collect_seq(system.into_iter().chain(self.1.iter().map(Entry::Message)))
+        let system = self.system.map(|text| Entry::System(System(text)));
+        let sent = |message| Entry::Message(Sent { message, with_reasoning: self.with_reasoning });
+        s.collect_seq(system.into_iter().chain(self.history.iter().map(sent)))
     }
 }
 
-struct VeniceParameters<'a>(&'a Request<'a>);
+struct VeniceParameters<'a> {
+    include_venice_system_prompt: bool,
+    web_search: Option<&'a WebSearch>,
+}
 
 impl Serialize for VeniceParameters<'_> {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         let mut map = s.serialize_map(None)?;
-        map.serialize_entry("include_venice_system_prompt", &self.0.conversation.system().includes_venice())?;
-        WebSearch::write(self.0.model.web_search.as_ref(), &mut map)?;
+        map.serialize_entry("include_venice_system_prompt", &self.include_venice_system_prompt)?;
+        WebSearch::write(self.web_search, &mut map)?;
         map.end()
     }
+}
+
+/// A JSON Schema as `response_format` spells it. The name it demands never
+/// reaches the model.
+struct ResponseFormat<'a>(&'a Map<String, Value>);
+
+impl Serialize for ResponseFormat<'_> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        #[derive(Serialize)]
+        struct JsonSchema<'a> {
+            name: &'static str,
+            strict: bool,
+            schema: &'a Map<String, Value>,
+        }
+        let mut map = s.serialize_map(Some(2))?;
+        map.serialize_entry("type", "json_schema")?;
+        map.serialize_entry("json_schema", &JsonSchema { name: "answer", strict: true, schema: self.0 })?;
+        map.end()
+    }
+}
+
+/// Writes a parameter that has a value.
+fn set<M: SerializeMap>(map: &mut M, name: &'static str, value: Option<impl Serialize>) -> Result<(), M::Error> {
+    value.map_or(Ok(()), |value| map.serialize_entry(name, &value))
 }
 
 impl Serialize for Request<'_> {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         let conversation = self.conversation;
+        let model = self.model.parameters();
         let mut map = s.serialize_map(None)?;
-        map.serialize_entry("model", self.model.model.id())?;
+        map.serialize_entry("model", model.id)?;
         if !conversation.functions().is_empty() {
             let tools: Vec<_> = conversation.functions().iter().map(|function| Wire { function }).collect();
             map.serialize_entry("tools", &tools)?;
-            map.serialize_entry("tool_choice", &self.tool_choice)?;
+            map.serialize_entry("tool_choice", &model.tool_choice)?;
+            set(&mut map, "parallel_tool_calls", model.parallel_tool_calls)?;
         }
-        map.serialize_entry("messages", &Messages(conversation.system().text(), conversation.messages()))?;
-        if let Some(temperature) = self.model.temperature {
-            map.serialize_entry("temperature", &temperature)?;
-        }
-        if let Some(key) = &self.prompt_cache_key {
-            map.serialize_entry("prompt_cache_key", key)?;
-        }
+        let messages = Messages {
+            system: conversation.system().text(),
+            history: conversation.messages(),
+            with_reasoning: model.reads_reasoning,
+        };
+        map.serialize_entry("messages", &messages)?;
+        set(&mut map, "temperature", model.temperature)?;
+        set(&mut map, "max_completion_tokens", model.max_completion_tokens)?;
+        set(&mut map, "reasoning_effort", model.reasoning_effort)?;
+        set(&mut map, "response_format", model.answer_schema.map(ResponseFormat))?;
+        set(&mut map, "prompt_cache_key", self.prompt_cache_key.as_ref())?;
         map.serialize_entry("stream", &self.stream)?;
-        map.serialize_entry("venice_parameters", &VeniceParameters(self))?;
+        let venice = VeniceParameters {
+            include_venice_system_prompt: conversation.system().includes_venice(),
+            web_search: model.web_search,
+        };
+        map.serialize_entry("venice_parameters", &venice)?;
         map.end()
     }
 }

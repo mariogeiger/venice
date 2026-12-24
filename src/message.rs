@@ -1,13 +1,20 @@
 //! What each side of a conversation says.
 //!
-//! The model's reasoning is for the caller to read. It is never sent back:
-//! Venice accepts it and Aion does not see it. A word given only in an earlier
-//! turn's `reasoning_content` was never recalled, 8 times out of 8 (measured
-//! 2026-12-24), so sending it would weigh on the request and change nothing.
+//! The model's reasoning goes back only where the model sees it. A word given in
+//! an earlier turn's `reasoning_content` and nowhere else tells (measured
+//! 2026-12-24):
+//!
+//! * Aion never recalled it, 8 times out of 8, so it is not sent any.
+//! * DeepSeek recalled it from a turn that called functions, 4 times out of 5, and
+//!   from one that did not, never in 3. So it is sent that of its calling turns.
+
+use std::collections::BTreeMap;
 
 use serde::ser::SerializeMap;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::{Map, Value};
+
+use crate::values::api_enum;
 
 /// A function call the model made and the caller must answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -68,7 +75,7 @@ impl<'de> Deserialize<'de> for FunctionCall {
 pub struct ModelMessage {
     /// The answer; empty when there is none.
     pub content: String,
-    /// The reasoning before it, which stays with the caller.
+    /// The reasoning before it, which goes back only to a model that reads it.
     pub reasoning: String,
     /// The functions it calls, in order.
     pub calls: Vec<FunctionCall>,
@@ -115,13 +122,84 @@ impl<'de> Deserialize<'de> for ModelMessage {
     }
 }
 
+api_enum! { closed
+    /// A format of image DeepSeek saw (each measured 2026-12-24).
+    ImageFormat {
+        /// PNG.
+        Png => "image/png",
+        /// JPEG.
+        Jpeg => "image/jpeg",
+        /// WebP.
+        Webp => "image/webp",
+        /// GIF, of which one still was tried.
+        Gif => "image/gif",
+    }
+}
+
+/// An image, sent whole in the request.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Image {
+    /// How its bytes are encoded.
+    pub format: ImageFormat,
+    /// Its bytes in base64.
+    pub base64: String,
+}
+
+/// A piece of what the user says or shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Part {
+    /// Words.
+    Text(String),
+    /// An image, for a model that sees.
+    Image(Image),
+}
+
+impl Part {
+    /// Whether it holds nothing.
+    pub(crate) fn is_empty(&self) -> bool {
+        match self {
+            Part::Text(text) => text.is_empty(),
+            Part::Image(image) => image.base64.is_empty(),
+        }
+    }
+}
+
+impl Serialize for Part {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        let mut map = s.serialize_map(Some(2))?;
+        match self {
+            Part::Text(text) => {
+                map.serialize_entry("type", "text")?;
+                map.serialize_entry("text", text)?;
+            }
+            Part::Image(Image { format, base64 }) => {
+                let url = format!("data:{};base64,{base64}", format.as_str());
+                map.serialize_entry("type", "image_url")?;
+                map.serialize_entry("image_url", &BTreeMap::from([("url", url)]))?;
+            }
+        }
+        map.end()
+    }
+}
+
 /// One entry of a conversation's history.
+///
+/// Only the user shows images. In a function's result Venice accepts one and the
+/// model reads its base64 as text: DeepSeek described another image, 2 times out
+/// of 2, for 11,800 tokens (measured 2026-12-24). Show it in a user message after
+/// the result:
+///
+/// ```compile_fail
+/// use venice::message::{Image, ImageFormat, Message, Part};
+/// let photo = Part::Image(Image { format: ImageFormat::Png, base64: "iVBORw0KGgo=".into() });
+/// let _ = Message::FunctionResult { call_id: "call_0".into(), content: vec![photo] };
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Message {
     /// An instruction given along the way.
     System(String),
-    /// The user speaks.
-    User(String),
+    /// The user speaks, and shows images, in this order.
+    User(Vec<Part>),
     /// The model speaks, or calls functions.
     Model(ModelMessage),
     /// The caller answers a function call.
@@ -142,16 +220,40 @@ pub(crate) fn plain<S: Serializer>(s: S, role: &str, content: &str) -> Result<S:
     map.end()
 }
 
+/// A message as a model is sent it, which may read the reasoning of its calls.
+pub(crate) struct Sent<'a> {
+    pub(crate) message: &'a Message,
+    pub(crate) with_reasoning: bool,
+}
+
+/// A message as every model reads it, without reasoning.
 impl Serialize for Message {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        match self {
+        Sent { message: self, with_reasoning: false }.serialize(s)
+    }
+}
+
+impl Serialize for Sent<'_> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        match self.message {
             Message::System(text) => plain(s, "system", text),
-            Message::User(text) => plain(s, "user", text),
+            Message::User(parts) => match &parts[..] {
+                [Part::Text(text)] => plain(s, "user", text),
+                parts => {
+                    let mut map = s.serialize_map(Some(2))?;
+                    map.serialize_entry("role", "user")?;
+                    map.serialize_entry("content", parts)?;
+                    map.end()
+                }
+            },
             Message::Model(said) if said.calls.is_empty() => plain(s, "assistant", &said.content),
             Message::Model(said) => {
-                let mut map = s.serialize_map(Some(3))?;
+                let mut map = s.serialize_map(None)?;
                 map.serialize_entry("role", "assistant")?;
                 map.serialize_entry("content", &said.content)?;
+                if self.with_reasoning && !said.reasoning.is_empty() {
+                    map.serialize_entry("reasoning_content", &said.reasoning)?;
+                }
                 map.serialize_entry("tool_calls", &said.calls)?;
                 map.end()
             }

@@ -1,9 +1,12 @@
-//! Function declarations, and whether a call offers them.
+//! Function declarations, and whether a request offers them.
 //!
 //! Venice renders the tools ahead of everything else, so they open the cached
 //! prefix and are fixed when a [`crate::conversation::Conversation`] is built.
 
-use serde::Serialize;
+use std::collections::BTreeMap;
+
+use serde::ser::SerializeMap;
+use serde::{Serialize, Serializer};
 use serde_json::{Map, Value};
 
 use crate::values::api_enum;
@@ -35,8 +38,31 @@ pub(crate) struct Wire<'a> {
     pub(crate) function: &'a Function,
 }
 
+/// What a request says of the functions, whichever model reads it.
+pub(crate) enum Choice<'a> {
+    Auto,
+    None,
+    Required,
+    Function(&'a str),
+}
+
+impl Serialize for Choice<'_> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        let name = match self {
+            Choice::Auto => return s.serialize_str("auto"),
+            Choice::None => return s.serialize_str("none"),
+            Choice::Required => return s.serialize_str("required"),
+            Choice::Function(name) => name,
+        };
+        let mut map = s.serialize_map(Some(2))?;
+        map.serialize_entry("type", "function")?;
+        map.serialize_entry("function", &BTreeMap::from([("name", name)]))?;
+        map.end()
+    }
+}
+
 api_enum! { closed
-    /// Whether the model is offered the conversation's functions.
+    /// Whether Aion is offered the conversation's functions.
     ///
     /// There is no way to make Aion call one: `required` and a named function
     /// are accepted and ignored, so neither is a value here.

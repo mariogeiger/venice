@@ -8,8 +8,8 @@
 use serde_json::json;
 use venice::conversation::{Conversation, SystemPrompt};
 use venice::error::ApiError;
-use venice::message::FunctionCall;
-use venice::model::AionModel;
+use venice::message::{FunctionCall, Image, ImageFormat, Message, Part};
+use venice::model::{AionModel, DeepSeek, DeepSeekModel};
 use venice::request::Request;
 use venice::settle::{SettleError, Settling};
 use venice::stream::{Chunk, StreamEvent, data_payload};
@@ -82,6 +82,43 @@ fn a_tool_round_trip_writes_the_request_venice_accepted() {
     assert_eq!(answer, "The red bag holds a brass compass. The blue bag contains three figs.\n");
 }
 
+/// A purple square, which the model is shown once it has called the function.
+const PHOTO: &str = "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAO0lEQVR42u3OAQ0AIAwDsIHyS7lUbCykVdAz2TS5KSMkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT0c+gByd0BgLVtsfkAAAAASUVORK5CYII=";
+
+#[test]
+fn deepseek_calls_in_pieces_then_sees_the_image_after_the_result() {
+    let schema = json!({
+        "type": "object",
+        "properties": {"room": {"type": "string", "pattern": "^\\p{Ll}", "description": "Which room."}},
+        "required": ["room"],
+    });
+    let take = Function::new("take_photo", "Take a photo of a room and show it.", schema.as_object().unwrap().clone());
+    let mut conversation =
+        Conversation::new(SystemPrompt::Only("Use the tools; never guess.".into()), vec![take]).unwrap();
+    conversation.push_user("Which colour is the wall of the hall? Take a photo.").unwrap();
+    let flash = DeepSeek::new(DeepSeekModel::V4_1Flash1214Unrestricted);
+    let request = Request::new(&conversation, flash.clone()).unwrap().streaming();
+    assert_eq!(serde_json::to_string(&request).unwrap(), captured("deepseek-calls-stream.request.json"));
+
+    let turn = streamed("deepseek-calls-stream");
+    assert_eq!(turn.finish, KnownFinishReason::ToolCalls);
+    assert_eq!((turn.usage.output(), turn.usage.reasoning()), (61, Some(21)));
+    let [call] = &turn.message.calls[..] else { panic!("{:?}", turn.message.calls) };
+    assert_eq!((&*call.name, &*call.arguments), ("take_photo", r#"{"room": "hall"}"#));
+
+    let id = call.id.clone();
+    conversation.push_model(turn.message).unwrap();
+    conversation.push_function_result(&id, "Taken. The photo follows.").unwrap();
+    let question = "Here is the photo you took. Which colour is the wall?";
+    let photo = Image { format: ImageFormat::Png, base64: PHOTO.into() };
+    conversation.push(Message::User(vec![Part::Text(question.into()), Part::Image(photo)])).unwrap();
+    let capped = DeepSeek { max_completion_tokens: std::num::NonZeroU32::new(400), ..flash };
+    let request = Request::new(&conversation, capped).unwrap();
+    assert_eq!(serde_json::to_string(&request).unwrap(), captured("deepseek-image-buffered.request.json"));
+    let answer = Turn::from_body(&captured("deepseek-image-buffered.response.json")).unwrap();
+    assert_eq!(answer.message.content, "The wall is purple.");
+}
+
 #[test]
 fn a_buffered_body_is_the_same_kind_of_turn() {
     let request = serde_json::to_string(&Request::new(&bags(), AionModel::Aion3_5).unwrap()).unwrap();
@@ -95,11 +132,15 @@ fn a_buffered_body_is_the_same_kind_of_turn() {
 
 #[test]
 fn the_cost_of_the_tokens_is_the_cost_venice_reports() {
-    let buffered = Turn::from_body(&captured("calls-buffered.response.json")).unwrap();
-    for turn in [streamed("text-stream"), streamed("calls-stream"), streamed("results-stream"), buffered] {
-        let model = AionModel::ALL.iter().find(|model| model.id() == turn.model).unwrap();
+    let buffered = |name: &str| Turn::from_body(&captured(&format!("{name}.response.json"))).unwrap();
+    let aion = ["text-stream", "calls-stream", "results-stream"].map(streamed);
+    let deepseek = [streamed("deepseek-calls-stream"), buffered("deepseek-image-buffered")];
+    let prices: Vec<_> = AionModel::ALL.iter().map(|model| (model.id(), model.prices())).collect();
+    let prices = [prices, DeepSeekModel::ALL.iter().map(|model| (model.id(), model.prices())).collect()].concat();
+    for turn in aion.into_iter().chain([buffered("calls-buffered")]).chain(deepseek) {
+        let (_, prices) = prices.iter().find(|(id, _)| *id == turn.model).unwrap();
         let cost = turn.cost.unwrap();
-        assert_eq!((model.prices().picodollars(&turn.usage), 0), (cost.picodollars, cost.picodiem));
+        assert_eq!((prices.picodollars(&turn.usage), 0), (cost.picodollars, cost.picodiem));
     }
 }
 
@@ -118,7 +159,12 @@ fn a_stream_cut_before_its_usage_is_not_a_turn() {
 
 #[test]
 fn chunks_add_up_however_they_are_grouped() {
-    let stream = captured("results-stream.response.sse");
+    for name in ["results-stream", "deepseek-calls-stream"] {
+        chunks_of_add_up(&captured(&format!("{name}.response.sse")));
+    }
+}
+
+fn chunks_of_add_up(stream: &str) {
     let chunks: Vec<Chunk> = stream
         .lines()
         .filter_map(data_payload)
@@ -133,6 +179,9 @@ fn chunks_add_up_however_they_are_grouped() {
             sum
         })
     };
+    for chunk in &chunks {
+        assert_eq!(sum(std::slice::from_ref(chunk)), *chunk);
+    }
     for at in 0..=chunks.len() {
         assert_eq!(sum(&[sum(&chunks[..at]), sum(&chunks[at..])]), sum(&chunks));
     }

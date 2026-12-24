@@ -11,7 +11,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::message::{FunctionCall, Message, ModelMessage};
+use crate::message::{FunctionCall, Message, ModelMessage, Part};
 use crate::tools::Function;
 
 /// What the model reads ahead of the conversation.
@@ -51,7 +51,7 @@ impl SystemPrompt {
 pub enum ConversationError {
     /// Two functions declare the same name.
     DuplicateFunction(String),
-    /// A message that says nothing.
+    /// A message that says nothing, or a part of one.
     Empty,
     /// The model called functions that have no result yet; their ids.
     UnansweredCalls(Vec<String>),
@@ -133,19 +133,28 @@ impl Conversation {
         Ok(())
     }
 
+    /// Whether the user showed an image.
+    pub(crate) fn shows_images(&self) -> bool {
+        let shows = |part: &Part| matches!(part, Part::Image(_));
+        self.messages.iter().any(|message| matches!(message, Message::User(parts) if parts.iter().any(shows)))
+    }
+
     /// Append a message, whoever says it.
     pub fn push(&mut self, message: Message) -> Result<(), ConversationError> {
         match message {
             Message::System(text) => self.push_system(text),
-            Message::User(text) => self.push_user(text),
+            Message::User(parts) if parts.is_empty() || parts.iter().any(Part::is_empty) => {
+                Err(ConversationError::Empty)
+            }
+            Message::User(parts) => self.append(Message::User(parts)),
             Message::Model(said) => self.push_model(said),
             Message::FunctionResult { call_id, content } => self.push_function_result(&call_id, content),
         }
     }
 
-    /// Append what the user says.
+    /// Append what the user says. Images go through [`Self::push`].
     pub fn push_user(&mut self, text: impl Into<String>) -> Result<(), ConversationError> {
-        self.append(Message::User(spoken(text.into())?))
+        self.push(Message::User(vec![Part::Text(text.into())]))
     }
 
     /// Append an instruction, which leaves the cached prefix whole where

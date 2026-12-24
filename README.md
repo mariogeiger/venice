@@ -1,20 +1,23 @@
 # venice
 
 Strictly typed, cache-safe Rust bindings for Venice's chat completions
-(`POST /api/v1/chat/completions`), starting with the Aion models.
+(`POST /api/v1/chat/completions`), for Aion 3.5, Aion 3.5 Mini and DeepSeek V4.1
+Flash 1214 Unrestricted.
 
 The crate builds a `Serialize` request body and decodes what comes back, streamed
 or buffered. It has no HTTP client: bring your own.
 
 Venice puts many makers' models behind one request shape, and answers 200 to
-parameters the model behind it never sees. A token cap of 20 brought back 1,744
-tokens, a strict JSON schema brought back prose. So the types admit only what was
-measured to act:
+parameters the model behind it never sees. From Aion, a token cap of 20 brought
+back 1,744 tokens and a strict JSON schema brought back prose; DeepSeek obeys both.
+So each maker's models have a type, which admits only what was measured to act:
 
 - **Parameters that do nothing.** `Aion` has a temperature and a web search.
-  `max_completion_tokens`, `stop`, `response_format`, `reasoning_effort` and a
-  forced tool choice are not there to be written, and its documentation says
-  what each one did.
+  `DeepSeek` also has a token cap, a switch for its reasoning, and a `Reply` that
+  may be held to a schema or to a call. What is missing is named in each type's
+  documentation, with what it did.
+- **Images nobody sees.** Aion is refused them, and a function's result cannot hold
+  one: the model would read it as text and describe another.
 - **Questions nobody asked.** An empty message, a result without its call, a call
   without its result, a request while the model spoke last: Venice answers most of
   them and the model makes something up. A conversation refuses them.
@@ -62,8 +65,31 @@ let next = Request::new(&conversation, AionModel::Aion3_5Mini)?;
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-Aion also writes calls in its text, in altered tags or in a code block, and Venice
-then reports none. Nothing reads them unless you ask:
+DeepSeek takes images and can be held to a form:
+
+```rust
+use venice::message::{Image, ImageFormat, Message, Part};
+use venice::model::{DeepSeek, DeepSeekModel, Reply};
+# use venice::{conversation::{Conversation, SystemPrompt}, request::Request};
+# let mut conversation = Conversation::new(SystemPrompt::Absent, vec![])?;
+# let base64 = "iVBORw0KGgo=".to_string();
+
+let photo = Part::Image(Image { format: ImageFormat::Jpeg, base64 });
+conversation.push(Message::User(vec![Part::Text("Which colour is the wall?".into()), photo]))?;
+let schema = serde_json::json!({"type": "object", "properties": {"colour": {"type": "string"}}, "required": ["colour"]});
+let model = DeepSeek {
+    reply: Reply::Json(schema.as_object().unwrap().clone()),
+    max_completion_tokens: std::num::NonZeroU32::new(500), // its reasoning counts
+    ..DeepSeek::new(DeepSeekModel::V4_1Flash1214Unrestricted)
+};
+let request = Request::new(&conversation, model)?;
+# assert!(serde_json::to_string(&request)?.contains("json_schema"));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Aion also writes calls in its text, in altered tags or in a code block, and at
+times DeepSeek too. Venice then reports none, and nothing reads them unless you
+ask:
 
 ```rust
 use venice::written_calls::WrittenCallReader;

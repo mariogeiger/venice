@@ -1,9 +1,10 @@
 //! One streamed frame becomes one typed event.
 //!
 //! Each frame is a `data:` line holding a chunk of the completion: first the
-//! reasoning, then the answer, then the calls, each call whole in one frame. The
-//! chunk that states the finish reason is not the last. The sources of a web
-//! search follow it when asked for, then the usage, then `[DONE]`.
+//! reasoning, then the answer, then the calls: Aion's each whole in one frame,
+//! DeepSeek's in pieces, of which a frame may hold several. The chunk that states
+//! the finish reason is not the last. The sources of a web search follow it when
+//! asked for, then the usage, then `[DONE]`.
 
 use serde::Deserialize;
 use serde::de::IgnoredAny;
@@ -172,7 +173,9 @@ impl StreamEvent {
             name: call.function.name,
             arguments: call.function.arguments.unwrap_or_default(),
         });
-        Ok(StreamEvent::Chunk(Chunk {
+        // Added to nothing, the pieces of one call in this frame become one.
+        let mut chunk = Chunk::default();
+        chunk.append(Chunk {
             model: wire.model,
             content: delta.content.unwrap_or_default(),
             reasoning: delta.reasoning_content.unwrap_or_default(),
@@ -181,6 +184,7 @@ impl StreamEvent {
             usage: wire.usage,
             cost: wire.cost,
             sources: wire.venice_parameters.web_search_citations,
-        }))
+        });
+        Ok(StreamEvent::Chunk(chunk))
     }
 }

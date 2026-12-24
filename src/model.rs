@@ -5,11 +5,79 @@
 //! only once it was measured to change what the model does. Models that obey the
 //! same parameters share one type and differ by a value.
 
+use std::num::NonZeroU32;
+
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
+use serde_json::{Map, Value};
 
+use crate::tools::Choice;
 use crate::usage::Usage;
 use crate::values::{SearchProvider, SearchTrigger};
+
+mod aion;
+mod deep_seek;
+
+pub use aion::{Aion, AionModel};
+pub use deep_seek::{DeepSeek, DeepSeekModel, Reply};
+
+/// Whichever model answers, with the parameters that act on it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Model {
+    /// One of Aion's.
+    Aion(Aion),
+    /// One of DeepSeek's.
+    DeepSeek(DeepSeek),
+}
+
+impl From<Aion> for Model {
+    fn from(model: Aion) -> Self {
+        Self::Aion(model)
+    }
+}
+
+impl From<AionModel> for Model {
+    fn from(model: AionModel) -> Self {
+        Self::Aion(model.into())
+    }
+}
+
+impl From<DeepSeek> for Model {
+    fn from(model: DeepSeek) -> Self {
+        Self::DeepSeek(model)
+    }
+}
+
+impl From<DeepSeekModel> for Model {
+    fn from(model: DeepSeekModel) -> Self {
+        Self::DeepSeek(model.into())
+    }
+}
+
+impl Model {
+    pub(crate) fn parameters(&self) -> Parameters<'_> {
+        match self {
+            Model::Aion(model) => model.parameters(),
+            Model::DeepSeek(model) => model.parameters(),
+        }
+    }
+}
+
+/// A model in the one shape Venice gives them all. Each type fills in what acts
+/// on its models, and what it leaves out is not sent.
+pub(crate) struct Parameters<'a> {
+    pub(crate) id: &'static str,
+    pub(crate) reads_images: bool,
+    /// Whether it reads the reasoning of a message in which it called functions.
+    pub(crate) reads_reasoning: bool,
+    pub(crate) tool_choice: Choice<'a>,
+    pub(crate) parallel_tool_calls: Option<bool>,
+    pub(crate) temperature: Option<Temperature>,
+    pub(crate) max_completion_tokens: Option<NonZeroU32>,
+    pub(crate) reasoning_effort: Option<&'static str>,
+    pub(crate) answer_schema: Option<&'a Map<String, Value>>,
+    pub(crate) web_search: Option<&'a WebSearch>,
+}
 
 /// What each kind of token costs, in picodollars.
 ///
@@ -31,44 +99,6 @@ impl Prices {
         usage.uncached_input() * self.uncached_input
             + usage.cache_read() * self.cache_read
             + usage.output() * self.output
-    }
-}
-
-/// An Aion model Venice serves.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[non_exhaustive]
-pub enum AionModel {
-    /// Aion 3.5.
-    Aion3_5,
-    /// Aion 3.5 Mini.
-    Aion3_5Mini,
-}
-
-impl AionModel {
-    /// Every model, the largest first.
-    pub const ALL: &'static [AionModel] = &[AionModel::Aion3_5, AionModel::Aion3_5Mini];
-
-    /// The id sent as `model`.
-    pub const fn id(self) -> &'static str {
-        match self {
-            AionModel::Aion3_5 => "aion-labs-aion-3-5",
-            AionModel::Aion3_5Mini => "aion-labs-aion-3-5-mini",
-        }
-    }
-
-    /// The tokens a prompt and its answer share.
-    pub const fn context_window(self) -> u32 {
-        match self {
-            AionModel::Aion3_5 | AionModel::Aion3_5Mini => 262_144,
-        }
-    }
-
-    /// What Venice charges, as its catalogue listed it on 2026-12-24.
-    pub const fn prices(self) -> Prices {
-        match self {
-            AionModel::Aion3_5 => Prices { uncached_input: 1_875_000, cache_read: 468_750, output: 3_750_000 },
-            AionModel::Aion3_5Mini => Prices { uncached_input: 437_500, cache_read: 112_500, output: 875_000 },
-        }
     }
 }
 
@@ -142,69 +172,5 @@ impl WebSearch {
         }
         map.serialize_entry("enable_web_citations", &search.cite)?;
         map.serialize_entry("include_search_results_in_stream", &search.sources_in_stream)
-    }
-}
-
-/// An Aion model and the parameters that act on it.
-///
-/// The rest of Venice's reference is missing on purpose. On 2026-12-24 Venice
-/// answered 200 to each of these and the model did as it pleased. Both models
-/// were asked, save where one is named:
-///
-/// | parameter | what came back |
-/// | --- | --- |
-/// | `max_completion_tokens: 20` | 259 to 1,744 tokens, 6 times out of 6 |
-/// | `stop` | generation went past the sequence 8 times out of 11 |
-/// | `response_format`, a strict schema | prose, 6 times out of 6 |
-/// | `tool_choice` naming a function | no call, 4 times out of 4 |
-/// | `parallel_tool_calls: false` | two calls at once, 3 times out of 4 |
-/// | `reasoning_effort`, `low` against `high` | no measurable difference in length, over 32 replies of Mini |
-/// | `reasoning_effort: none`, `disable_thinking`, `strip_thinking_response` | reasoning hidden and still billed |
-/// | `top_k`, `top_p`, `min_p` | no effect on a temperature of 2, 9 times out of 9 |
-/// | `n: 2` | one choice, from Aion 3.5 |
-///
-/// **So nothing bounds what a request costs.** A caller that needs a bound must
-/// stream and hang up:
-///
-/// ```compile_fail
-/// use venice::model::{Aion, AionModel};
-/// let _ = Aion { max_completion_tokens: Some(20), ..Aion::new(AionModel::Aion3_5) };
-/// ```
-///
-/// Images and `logprobs` are refused with a 400, so neither exists here.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Aion {
-    /// Which one answers.
-    pub model: AionModel,
-    /// The sampling temperature. Venice documents no default. At 2 the model
-    /// writes noise without end: no reply had finished when it was cut, after 18
-    /// seconds or more, 15 times out of 15.
-    pub temperature: Option<Temperature>,
-    /// The web search before the answer, if any.
-    pub web_search: Option<WebSearch>,
-}
-
-impl Aion {
-    /// The model with nothing chosen: its own temperature, no web search.
-    pub const fn new(model: AionModel) -> Self {
-        Self { model, temperature: None, web_search: None }
-    }
-
-    /// The same model at this temperature.
-    pub const fn with_temperature(mut self, temperature: Temperature) -> Self {
-        self.temperature = Some(temperature);
-        self
-    }
-
-    /// The same model after a web search.
-    pub const fn with_web_search(mut self, search: WebSearch) -> Self {
-        self.web_search = Some(search);
-        self
-    }
-}
-
-impl From<AionModel> for Aion {
-    fn from(model: AionModel) -> Self {
-        Self::new(model)
     }
 }

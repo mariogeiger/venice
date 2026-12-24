@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.0 — 2026-12-24
+
+### Added
+
+- `DeepSeek`, for DeepSeek V4.1 Flash 1214 Unrestricted, with what was measured to
+  act on it: a token cap, no reasoning, a temperature, one call at a time, a web
+  search, and a `Reply` that is free, an answer, JSON a schema holds, or a call.
+- Images the user shows, as `Part`s of `Message::User`.
+- `WrittenCallReader` reads the format DeepSeek writes its calls in.
+
+### Changed
+
+- `Message::User` holds `Part`s instead of a `String`.
+- A `Request` takes any `Model`. `RequestError` replaces `NotAwaitingModel`, and
+  also refuses an image Aion cannot see and a forced function nobody declared.
+- The tool choice is a field of `Aion`; `Request::with_tool_choice` is gone. The
+  model of a request is read with `Request::model`.
+- The reasoning of a message that calls functions goes back to DeepSeek, which
+  reads it. Aion is still sent none.
+
+### Fixed
+
+- A streamed frame that holds several pieces of one call decodes to one call.
+
 ## 0.1.1 — 2026-12-24
 
 ### Added

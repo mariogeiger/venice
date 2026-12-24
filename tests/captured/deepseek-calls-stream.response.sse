@@ -1,0 +1,34 @@
+data: {"choices":[{"delta":{"role":"assistant","content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":"We","content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":" need need","content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":" take","content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":" photo hall","content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":". Then inspect","content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":" image","content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":"?","content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":" Tool will","content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":" return image","content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":" likely. Need take photo.","content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"tool_calls":[{"function":{"name":"take_photo","arguments":""},"id":"call_4b49f1f00f744ee78a2aee96","index":0,"type":"function"}],"content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"tool_calls":[{"function":{"arguments":"{\"room\": \""},"index":0},{"function":{"arguments":"hall"},"index":0}],"content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"tool_calls":[{"function":{"arguments":"\""},"index":0},{"function":{"arguments":"}"},"index":0}],"content":""},"finish_reason":null,"index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":""},"finish_reason":"tool_calls","index":0}],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk"}
+
+data: {"choices":[],"created":1798131707,"id":"chatcmpl-13797efeee624c609f4c13654ed43522","model":"deepseek-v4-1-flash-1214-unrestricted","object":"chat.completion.chunk","usage":{"prompt_tokens":328,"completion_tokens":61,"total_tokens":389,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":21}},"cost":{"usd":0.0000429,"diem":0}}
+
+data: [DONE]
+
