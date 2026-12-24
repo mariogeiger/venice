@@ -1,8 +1,8 @@
 # venice
 
 Strictly typed, cache-safe Rust bindings for Venice's chat completions
-(`POST /api/v1/chat/completions`), for Aion 3.5, Aion 3.5 Mini and DeepSeek V4.1
-Flash 1214 Unrestricted.
+(`POST /api/v1/chat/completions`), for Aion 3.5, Aion 3.5 Mini, DeepSeek V4.1
+Flash Uncensored and DeepSeek V4.1 Flash 1214 Unrestricted.
 
 The crate builds a `Serialize` request body and decodes what comes back, streamed
 or buffered. It has no HTTP client: bring your own.
@@ -16,8 +16,9 @@ So each maker's models have a type, which admits only what was measured to act:
   `DeepSeek` also has a token cap, a switch for its reasoning, and a `Reply` that
   may be held to a schema or to a call. What is missing is named in each type's
   documentation, with what it did.
-- **Images nobody sees.** Aion is refused them, and a function's result cannot hold
-  one: the model would read it as text and describe another.
+- **Images nobody sees.** Aion is refused them, DeepSeek is refused an eleventh in
+  one message, and a function's result cannot hold any: the model would read it as
+  text.
 - **Questions nobody asked.** An empty message, a result without its call, a call
   without its result, a request while the model spoke last: Venice answers most of
   them and the model makes something up. A conversation refuses them.
@@ -80,7 +81,7 @@ let schema = serde_json::json!({"type": "object", "properties": {"colour": {"typ
 let model = DeepSeek {
     reply: Reply::Json(schema.as_object().unwrap().clone()),
     max_completion_tokens: std::num::NonZeroU32::new(500), // its reasoning counts
-    ..DeepSeek::new(DeepSeekModel::V4_1Flash1214Unrestricted)
+    ..DeepSeek::new(DeepSeekModel::V4_1FlashUncensored)
 };
 let request = Request::new(&conversation, model)?;
 # assert!(serde_json::to_string(&request)?.contains("json_schema"));

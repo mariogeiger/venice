@@ -21,6 +21,8 @@ pub enum RequestError {
     NotAwaitingModel,
     /// The user shows an image to a model that sees none.
     UnseenImage,
+    /// The user shows more images in one message than the model takes.
+    TooManyImages,
     /// The model must call a function the conversation does not declare.
     UndeclaredFunction,
 }
@@ -32,6 +34,7 @@ impl std::fmt::Display for RequestError {
                 "the conversation is empty, ends with the model, or has a function call without a result"
             }
             RequestError::UnseenImage => "the conversation shows an image, and the model sees none",
+            RequestError::TooManyImages => "a message shows more images than the model takes in one",
             RequestError::UndeclaredFunction => "the model must call a function the conversation does not declare",
         })
     }
@@ -60,8 +63,10 @@ impl<'a> Request<'a> {
         }
         let model = model.into();
         let parameters = model.parameters();
-        if conversation.shows_images() && !parameters.reads_images {
-            return Err(RequestError::UnseenImage);
+        match (conversation.most_images_in_a_message(), parameters.images_per_message) {
+            (shown, most) if shown <= most => {}
+            (_, 0) => return Err(RequestError::UnseenImage),
+            _ => return Err(RequestError::TooManyImages),
         }
         let functions = conversation.functions();
         let declared = match parameters.tool_choice {

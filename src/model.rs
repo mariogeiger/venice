@@ -67,7 +67,8 @@ impl Model {
 /// on its models, and what it leaves out is not sent.
 pub(crate) struct Parameters<'a> {
     pub(crate) id: &'static str,
-    pub(crate) reads_images: bool,
+    /// The most images one message may show it; none when it does not see.
+    pub(crate) images_per_message: usize,
     /// Whether it reads the reasoning of a message in which it called functions.
     pub(crate) reads_reasoning: bool,
     pub(crate) tool_choice: Choice<'a>,

@@ -5,8 +5,8 @@
 //! 2026-12-24):
 //!
 //! * Aion never recalled it, 8 times out of 8, so it is not sent any.
-//! * DeepSeek recalled it from a turn that called functions, 4 times out of 5, and
-//!   from one that did not, never in 3. So it is sent that of its calling turns.
+//! * DeepSeek recalled it from a turn that called functions, 8 times out of 10,
+//!   and from one that did not, never in 8. So it is sent that of its calling turns.
 
 use std::collections::BTreeMap;
 
@@ -185,9 +185,9 @@ impl Serialize for Part {
 /// One entry of a conversation's history.
 ///
 /// Only the user shows images. In a function's result Venice accepts one and the
-/// model reads its base64 as text: DeepSeek described another image, 2 times out
-/// of 2, for 11,800 tokens (measured 2026-12-24). Show it in a user message after
-/// the result:
+/// model reads its base64 as text: DeepSeek never saw it, 5 times out of 5, and once
+/// paid 11,800 tokens for it (measured 2026-12-24). Show it in a user message after
+/// the result, where it was seen 4 times out of 4:
 ///
 /// ```compile_fail
 /// use venice::message::{Image, ImageFormat, Message, Part};

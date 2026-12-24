@@ -133,10 +133,13 @@ impl Conversation {
         Ok(())
     }
 
-    /// Whether the user showed an image.
-    pub(crate) fn shows_images(&self) -> bool {
-        let shows = |part: &Part| matches!(part, Part::Image(_));
-        self.messages.iter().any(|message| matches!(message, Message::User(parts) if parts.iter().any(shows)))
+    /// The most images the user showed in one message.
+    pub(crate) fn most_images_in_a_message(&self) -> usize {
+        let images = |message: &Message| match message {
+            Message::User(parts) => parts.iter().filter(|part| matches!(part, Part::Image(_))).count(),
+            _ => 0,
+        };
+        self.messages.iter().map(images).max().unwrap_or(0)
     }
 
     /// Append a message, whoever says it.

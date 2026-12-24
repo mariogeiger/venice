@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 — 2026-12-24
+
+### Added
+
+- DeepSeek V4.1 Flash Uncensored, which obeys the same parameters as DeepSeek V4.1
+  Flash 1214 Unrestricted and reads its prefix back from the cache more often.
+- `DeepSeek::IMAGES_PER_MESSAGE`, the ten images Venice takes in one message.
+
+### Changed
+
+- `RequestError::TooManyImages`: a message that shows more is refused before Venice
+  answers it with a 400.
+
 ## 0.2.0 — 2026-12-24
 
 ### Added

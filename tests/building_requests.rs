@@ -155,6 +155,20 @@ fn a_function_the_model_must_call_is_a_declared_one() {
 }
 
 #[test]
+fn a_message_shows_as_many_images_as_the_model_takes() {
+    let most = DeepSeek::IMAGES_PER_MESSAGE;
+    let shown = |counts: &[usize]| {
+        let mut conversation = Conversation::new(SystemPrompt::Absent, vec![]).unwrap();
+        for count in counts {
+            conversation.push(Message::User(vec![image(); *count])).unwrap();
+        }
+        Request::new(&conversation, FLASH).map(|_| ())
+    };
+    assert_eq!(shown(&[most, most]), Ok(()));
+    assert_eq!(shown(&[1, most + 1]), Err(RequestError::TooManyImages));
+}
+
+#[test]
 fn images_go_in_their_place_and_only_to_a_model_that_sees() {
     let mut conversation = Conversation::new(SystemPrompt::Absent, vec![]).unwrap();
     conversation.push(Message::User(vec![text("One:"), image(), text("What is it?")])).unwrap();

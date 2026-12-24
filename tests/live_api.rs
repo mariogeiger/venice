@@ -107,10 +107,8 @@ fn aion_3_5_mini_uses_a_function() {
 
 /// Asked what needs no function, then what the schema has no room for. A forced
 /// call is missing from about one reply in eight, so it is asked again.
-#[test]
-fn deepseek_calls_when_it_must_and_answers_as_the_schema_says() {
+fn calls_when_it_must_and_answers_as_the_schema_says(model: DeepSeekModel) {
     let Some(key) = key() else { return };
-    let model = DeepSeekModel::V4_1Flash1214Unrestricted;
     let mut conversation = asked("Say hi.", vec![look_in_bag()]);
     let must_call = DeepSeek { reply: Reply::CallTo("look_in_bag".into()), ..model.into() };
     let first = body(Request::new(&conversation, must_call).unwrap().streaming());
@@ -130,8 +128,19 @@ fn deepseek_calls_when_it_must_and_answers_as_the_schema_says() {
     println!("{:?} {:?}", answer.message.content, answer.usage);
     let content: Value = serde_json::from_str(&answer.message.content).unwrap();
     assert!(content["legs"].is_i64() && content.as_object().unwrap().len() == 1);
+    assert_eq!(answer.model, model.id());
     assert_eq!(answer.usage.reasoning(), Some(0));
     assert_eq!(model.prices().picodollars(&answer.usage), answer.cost.unwrap().picodollars);
+}
+
+#[test]
+fn deepseek_uncensored_obeys() {
+    calls_when_it_must_and_answers_as_the_schema_says(DeepSeekModel::V4_1FlashUncensored);
+}
+
+#[test]
+fn deepseek_1214_unrestricted_obeys() {
+    calls_when_it_must_and_answers_as_the_schema_says(DeepSeekModel::V4_1Flash1214Unrestricted);
 }
 
 #[test]

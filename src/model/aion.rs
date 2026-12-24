@@ -105,7 +105,7 @@ impl Aion {
     pub(super) fn parameters(&self) -> Parameters<'_> {
         Parameters {
             id: self.model.id(),
-            reads_images: false,
+            images_per_message: 0,
             reads_reasoning: false,
             tool_choice: match self.tool_choice {
                 ToolChoice::Auto => Choice::Auto,
